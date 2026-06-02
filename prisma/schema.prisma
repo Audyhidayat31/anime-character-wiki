@@ -1,0 +1,124 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("POSTGRES_PRISMA_URL")
+}
+
+// Genres for anime categorization
+model Genre {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  color       String   @default("#6366f1") // Tailwind indigo
+  animes      Anime[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([slug])
+}
+
+// Anime shows
+model Anime {
+  id              String          @id @default(cuid())
+  title           String
+  titleJapanese   String?
+  slug            String          @unique
+  synopsis        String?
+  studio          String?
+  releaseDate     DateTime?
+  endDate         DateTime?
+  episodeCount    Int?
+  status          String          @default("ONGOING") // ONGOING, COMPLETED, ANNOUNCED
+  rating          Float           @default(0)
+  coverImage      String?
+  bannerImage     String?
+  malId           Int?            @unique
+  genreId         String
+  genre           Genre           @relation(fields: [genreId], references: [id], onDelete: Cascade)
+  characters      Character[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([slug])
+  @@index([genreId])
+}
+
+// Characters
+model Character {
+  id              String            @id @default(cuid())
+  name            String
+  nameJapanese    String?
+  alias           String?
+  slug            String            @unique
+  age             Int?
+  gender          String?           // MALE, FEMALE, NON_BINARY
+  height          String?           // e.g., "180cm"
+  weight          String?           // e.g., "70kg"
+  bloodType       String?           // e.g., "O"
+  status          String?           // ALIVE, DECEASED, UNKNOWN
+  birthDate       DateTime?
+  biography       String?
+  personality     String?
+  appearance      String?
+  abilities       String?           // Comma-separated abilities
+  animeId         String
+  anime           Anime             @relation(fields: [animeId], references: [id], onDelete: Cascade)
+  popularity      Int               @default(0)
+  viewCount       Int               @default(0)
+  images          CharacterImage[]
+  comments        Comment[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([slug])
+  @@index([animeId])
+  @@index([popularity])
+  @@index([viewCount])
+}
+
+// Character images/gallery
+model CharacterImage {
+  id          String   @id @default(cuid())
+  characterId String
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  imageUrl    String
+  type        String   @default("OFFICIAL") // OFFICIAL, FANART, SCREENSHOT
+  createdAt   DateTime @default(now())
+
+  @@index([characterId])
+}
+
+// Guest comments on characters
+model Comment {
+  id          String   @id @default(cuid())
+  characterId String
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  content     String
+  guestName   String
+  guestEmail  String
+  likes       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([characterId])
+  @@index([createdAt])
+}
+
+// System notifications
+model Notification {
+  id        String   @id @default(cuid())
+  type      String   // NEW_COMMENT, etc
+  relatedId String   // ID of related resource
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([isRead])
+  @@index([createdAt])
+}

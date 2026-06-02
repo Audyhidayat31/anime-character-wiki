@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://anime-wiki.vercel.app/sitemap.xml
+
+# Allow search engines to crawl
+Allow: /search
+Allow: /rankings
+Allow: /character/
+Allow: /anime/
